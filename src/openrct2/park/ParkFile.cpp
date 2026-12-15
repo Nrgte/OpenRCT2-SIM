@@ -1168,7 +1168,7 @@ namespace OpenRCT2
             os.readWriteChunk(ParkFileChunkType::research, [&gameState](OrcaStream::ChunkStream& cs) {
                 // Research status
                 cs.readWrite(gameState.researchFundingLevel);
-                cs.readWrite(gameState.researchPriorities);
+                cs.readWrite(gameState.researchPriorities.holder);
                 cs.readWrite(gameState.researchProgressStage);
                 cs.readWrite(gameState.researchProgress);
                 cs.readWrite(gameState.researchExpectedMonth);
@@ -1941,7 +1941,7 @@ namespace OpenRCT2
             }
 
             cs.readWrite(entity.nextLoc);
-            cs.readWrite(entity.nextFlags);
+            cs.readWrite(entity.nextFlags.holder);
 
             if (version <= 1)
             {
@@ -2046,7 +2046,7 @@ namespace OpenRCT2
                 }
             }
 
-            cs.readWrite(entity.windowInvalidateFlags);
+            cs.readWrite(entity.windowInvalidateFlags.holder);
 
             if (version <= 1)
             {
