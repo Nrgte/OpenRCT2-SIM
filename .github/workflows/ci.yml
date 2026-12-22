@@ -349,6 +349,12 @@ jobs:
     needs: [build_variables]
     strategy:
       fail-fast: false
+      # The hosted macOS pool is frequently saturated. Requesting both archs at
+      # once makes both jobs wait for a runner and hit GitHub's 15-minute
+      # acquisition timeout ("job was not acquired by Runner of type hosted").
+      # Queue the matrix jobs sequentially so only one macOS runner is requested
+      # at a time; internal queue time does not count against acquisition.
+      max-parallel: 1
       matrix:
         arch: [x64, arm64]
         include:
