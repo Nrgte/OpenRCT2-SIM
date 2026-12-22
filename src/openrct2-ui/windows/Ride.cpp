@@ -9,9 +9,11 @@
 
 #include <cassert>
 #include <cmath>
+#include <iomanip>
 #include <iterator>
 #include <limits>
 #include <memory>
+#include <sstream>
 #include <openrct2-ui/UiStringIds.h>
 #include <openrct2-ui/interface/Dropdown.h>
 #include <openrct2-ui/interface/Theme.h>

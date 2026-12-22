@@ -68,6 +68,7 @@
     #include "bindings/world/ScWeather.hpp"
 
     #include <memory>
+    #include <sstream>
     #include <stdexcept>
     #include <string>
 

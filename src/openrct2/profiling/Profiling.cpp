@@ -17,6 +17,7 @@
 #include <chrono>
 #include <fstream>
 #include <iomanip>
+#include <sstream>
 
 namespace OpenRCT2::Profiling
 {

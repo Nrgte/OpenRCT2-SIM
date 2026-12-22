@@ -5,8 +5,10 @@
 #include "Guest.h"
 
 #include <algorithm>
-#include <iostream>
 #include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
 
 using namespace OpenRCT2;
 
