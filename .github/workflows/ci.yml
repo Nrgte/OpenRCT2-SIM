@@ -631,11 +631,24 @@ jobs:
       - name: Install GCC problem matcher
         uses: ammaraskar/gcc-problem-matcher@master
       - name: Build Native Libs
+        # The three matrix jobs pull the Gradle plugin classpath from Maven Central at
+        # the same time; Central answers bursts from shared GitHub IPs with 429 Too Many
+        # Requests, which fails the whole configure step. Retry on transient failure.
         run: |
           . scripts/setenv
           pushd src/openrct2-android
-          ./gradlew app:externalNativeBuildRelease -PabiFilter=${{ matrix.arch }} -PskipAssets -PskipJava
-          popd
+          for attempt in 1 2 3; do
+            if ./gradlew app:externalNativeBuildRelease -PabiFilter=${{ matrix.arch }} -PskipAssets -PskipJava; then
+              popd
+              exit 0
+            fi
+            if [ "${attempt}" = 3 ]; then
+              popd
+              exit 1
+            fi
+            echo "::warning::Gradle configure failed (attempt ${attempt}/3), retrying in 60s"
+            sleep 60
+          done
       - name: Upload Native Libs
         uses: actions/upload-artifact@v6
         with:
@@ -688,12 +701,23 @@ jobs:
           name: graphics-${{ needs.build_variables.outputs.name }}
           path: bin/data
       - name: Build OpenRCT2
+        # Same Maven Central 429 risk as the android-libs job (three parallel jobs).
         run: |
           . scripts/setenv
           export OPENRCT2_DAT_DIR="$GITHUB_WORKSPACE/bin/data"
           pushd src/openrct2-android
-          ./gradlew app:assembleRelease -PskipNativeBuild
-          popd
+          for attempt in 1 2 3; do
+            if ./gradlew app:assembleRelease -PskipNativeBuild; then
+              popd
+              break
+            fi
+            if [ "${attempt}" = 3 ]; then
+              popd
+              exit 1
+            fi
+            echo "::warning::Gradle build failed (attempt ${attempt}/3), retrying in 60s"
+            sleep 60
+          done
           mkdir -p artifacts
           mv src/openrct2-android/app/build/outputs/apk/release/app-release.apk artifacts/OpenRCT2-${{ needs.build_variables.outputs.name }}-android.apk
       - name: Upload artifacts (CI)
