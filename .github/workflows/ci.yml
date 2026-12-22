@@ -1,5 +1,11 @@
 name: CI
 on:
+  schedule:
+    # GitHub's hosted macOS pool is saturated during EU/US daytime for this plan:
+    # jobs queue until the 15-minute runner acquisition timeout cancels them.
+    # Run nightly at off-peak (23:30 CET) to get the macOS artifacts built.
+    - cron: '30 22 * * *'
+      branch: dev-nrgte
   push:
     paths-ignore:
       - '.editorconfig'
